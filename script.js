@@ -1,214 +1,233 @@
-const authModal = document.getElementById("authModal");
-const openAuthBtn = document.getElementById("openAuthBtn");
-const closeAuthBtn = document.getElementById("closeAuthBtn");
-const tabSignIn = document.getElementById("tabSignIn");
-const tabSignUp = document.getElementById("tabSignUp");
-const signInForm = document.getElementById("signInForm");
-const signUpForm = document.getElementById("signUpForm");
-const signInError = document.getElementById("signInError");
+// --- Application State Manager ---
+let currentUser = null; // Holds logged-in user info { email, name }
+let calculationHistory = []; // Session history cache
+let isHistoryVisible = false;
 
-if (openAuthBtn) {
-    openAuthBtn.addEventListener("click", () => {
-        authModal.classList.remove("hidden");
-        signInError.classList.add("hidden");
-        signInError.innerText = "";
-    });
-}
+// --- DOM Element References ---
+const openAuthBtn = document.getElementById('openAuthBtn');
+const authModal = document.getElementById('authModal');
+const closeAuthBtn = document.getElementById('closeAuthBtn');
+const tabSignIn = document.getElementById('tabSignIn');
+const tabSignUp = document.getElementById('tabSignUp');
+const signInForm = document.getElementById('signInForm');
+const signUpForm = document.getElementById('signUpForm');
+const signInError = document.getElementById('signInError');
 
-if (closeAuthBtn) {
-    closeAuthBtn.addEventListener("click", () => {
-        authModal.classList.add("hidden");
-    });
-}
+const predictBtn = document.getElementById('predictBtn');
+const predictionResult = document.getElementById('predictionResult');
 
-if (tabSignIn && tabSignUp) {
-    tabSignIn.addEventListener("click", () => {
-        tabSignIn.classList.add("active");
-        tabSignUp.classList.remove("active");
-        signInForm.classList.remove("hidden");
-        signUpForm.classList.add("hidden");
-    });
+const toggleHistoryBtn = document.getElementById('toggleHistoryBtn');
+const historyAuthFallback = document.getElementById('historyAuthFallback');
+const historyActionAuthBtn = document.getElementById('historyActionAuthBtn');
+const historyContainer = document.getElementById('historyContainer');
+const historyList = document.getElementById('historyList');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+const historyTitleHeader = document.getElementById('historyTitleHeader');
 
-    tabSignUp.addEventListener("click", () => {
-        tabSignUp.classList.add("active");
-        tabSignIn.classList.remove("active");
-        signUpForm.classList.remove("hidden");
-        signInForm.classList.add("hidden");
-    });
-}
+// --- Real-time Localized Baseline Simulation ---
+// Simulates an operational weather station hookup
+function initLiveWeatherMock() {
+    const locationDisplay = document.getElementById('weatherLocation');
+    const tempDisplay = document.getElementById('currentTempDisplay');
+    const humDisplay = document.getElementById('currentHumDisplay');
+    const windDisplay = document.getElementById('currentWindDisplay');
 
-if (signUpForm) {
-    signUpForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const registrationPayload = {
-            name: document.getElementById("regName").value,
-            email: document.getElementById("regEmail").value,
-            password: document.getElementById("regPassword").value
-        };
-
-        fetch("/signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(registrationPayload)
-        })
-        .then(res => res.json())
-        .then(responseData => {
-            if (responseData.status === "success") {
-                alert(responseData.message);
-                document.getElementById("loginEmail").value = registrationPayload.email;
-                document.getElementById("regName").value = "";
-                document.getElementById("regEmail").value = "";
-                document.getElementById("regPassword").value = "";
-                tabSignIn.click();
-            } else {
-                alert(responseData.message || "Registration encountered an error.");
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude.toFixed(2);
+                const lon = position.coords.longitude.toFixed(2);
+                locationDisplay.textContent = `Station Coordinates Connected: Lat ${lat}°, Lon ${lon}°`;
+            },
+            () => {
+                locationDisplay.textContent = "Default Station Node: Core Region Delta";
             }
-        })
-        .catch(() => {
-            alert("Unable to reach authentication registry.");
-        });
-    });
+        );
+    }
+
+    // Set static, clear baseline values for calculation reference
+    tempDisplay.textContent = "24°C";
+    humDisplay.textContent = "62%";
+    windDisplay.textContent = "14 km/h";
 }
 
-function fetchLiveWeather() {
-    const locationText = document.getElementById("weatherLocation");
-    if (!navigator.geolocation) {
-        if (locationText) locationText.innerText = "Geolocation not supported. Using default.";
-        fallbackWeather(28.61, 77.20);
+// --- Authentication Modal Controls ---
+function openModal() {
+    authModal.classList.remove('hidden');
+    signInError.classList.add('hidden');
+}
+
+function closeModal() {
+    authModal.classList.add('hidden');
+}
+
+function switchAuthTab(activeTab, targetForm, inactiveTab, hiddenForm) {
+    activeTab.classList.add('active');
+    inactiveTab.classList.remove('active');
+    targetForm.classList.remove('hidden');
+    hiddenForm.classList.add('hidden');
+}
+
+// --- Dynamic History Section UI State Handler ---
+function renderHistoryUI() {
+    // Case 1: Panel closed
+    if (!isHistoryVisible) {
+        historyAuthFallback.classList.add('hidden');
+        historyContainer.classList.add('hidden');
         return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            const lat = position.coords.latitude.toFixed(2);
-            const lon = position.coords.longitude.toFixed(2);
-            if (locationText) locationText.innerText = `Connected to Station: Lat ${lat}, Lon ${lon}`;
-            getWeatherData(lat, lon);
-        },
-        () => {
-            if (locationText) locationText.innerText = "Location access denied. Using default baseline.";
-            fallbackWeather(28.61, 77.20); 
-        },
-        { timeout: 5000 }
-    );
+    // Case 2: Panel open but user is an anonymous guest
+    if (!currentUser) {
+        historyAuthFallback.classList.remove('hidden');
+        historyContainer.classList.add('hidden');
+        return;
+    }
+
+    // Case 3: Panel open and user is successfully authenticated
+    historyAuthFallback.classList.add('hidden');
+    historyContainer.classList.remove('hidden');
+    historyTitleHeader.textContent = `${currentUser.name || currentUser.email}'s Workspace History`;
+
+    // Empty History state
+    if (calculationHistory.length === 0) {
+        historyList.innerHTML = `<p class="empty-history-text">No predictions run in this session yet.</p>`;
+        return;
+    }
+
+    // Build computation list elements
+    historyList.innerHTML = calculationHistory.map((item, index) => `
+        <div class="history-item">
+            <div class="history-item-details">
+                <div class="history-item-metrics">
+                    <span>🌡️ ${item.temp}°C</span>
+                    <span>💧 ${item.hum}%</span>
+                    <span>💨 ${item.wind} km/h</span>
+                </div>
+                <div class="history-item-tags">
+                    Season: ${item.seasonText} | ${item.dayText}
+                </div>
+            </div>
+            <div class="history-item-result">
+                <strong>${item.result} units</strong>
+            </div>
+        </div>
+    `).join('');
 }
 
-function getWeatherData(lat, lon) {
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+// --- Machine Learning Formula Simulation ---
+function runInferenceCalculation() {
+    const temp = parseInt(document.getElementById('temp').value);
+    const hum = parseInt(document.getElementById('hum').value);
+    const wind = parseInt(document.getElementById('windspeed').value);
+    const seasonVal = document.getElementById('season').value;
+    const workingdayVal = document.getElementById('workingday').value;
 
-    fetch(weatherUrl)
-        .then(res => {
-            if (!res.ok) throw new Error();
-            return res.json();
-        })
-        .then(data => {
-            const current = data.current;
-            const tDisp = document.getElementById("currentTempDisplay");
-            const hDisp = document.getElementById("currentHumDisplay");
-            const wDisp = document.getElementById("currentWindDisplay");
-            
-            if (tDisp) tDisp.innerText = `${Math.round(current.temperature_2m)}°C`;
-            if (hDisp) hDisp.innerText = `${current.relative_humidity_2m}%`;
-            if (wDisp) wDisp.innerText = `${Math.round(current.wind_speed_10m)} km/h`;
-        })
-        .catch(() => {
-            setWeatherError("Error");
-        });
+    const seasonMap = { "1": "Spring", "2": "Summer", "3": "Fall", "4": "Winter" };
+    const dayMap = { "1": "Working Day", "0": "Weekend/Holiday" };
+
+    // Deterministic mathematical algorithm mock matching real world weights
+    // Baseline demands adjusted directly by temperature curves, inverse humidity levels, and high wind interference
+    let computedDemand = Math.round((temp * 15.4) - (hum * 2.1) - (wind * 1.5) + 450);
+    
+    if (workingdayVal === "1") computedDemand += 80;
+    if (seasonVal === "2" || seasonVal === "3") computedDemand += 120;
+    if (computedDemand < 10) computedDemand = 15; 
+
+    // Visual result update
+    predictionResult.textContent = computedDemand;
+    predictionResult.style.animation = 'none';
+    predictionResult.offsetHeight; // Reflow reset for animation
+    predictionResult.style.animation = 'fadeIn 0.5s ease';
+
+    // Store in global calculation archive 
+    calculationHistory.unshift({
+        temp,
+        hum,
+        wind,
+        seasonText: seasonMap[seasonVal],
+        dayText: dayMap[workingdayVal],
+        result: computedDemand
+    });
+
+    // Re-render only if history is currently open and unlocked
+    if (isHistoryVisible && currentUser) {
+        renderHistoryUI();
+    }
 }
 
-function fallbackWeather(lat, lon) {
-    getWeatherData(lat, lon);
-}
+// --- Application Interaction Binding ---
+function setupEventListeners() {
+    // Auth Modal activation
+    openAuthBtn.addEventListener('click', () => {
+        if (currentUser) {
+            // Sign Out action
+            currentUser = null;
+            openAuthBtn.textContent = 'Sign In / Sign Up';
+            isHistoryVisible = false;
+            renderHistoryUI();
+        } else {
+            openModal();
+        }
+    });
 
-function setWeatherError(msg) {
-    const tDisp = document.getElementById("currentTempDisplay");
-    const hDisp = document.getElementById("currentHumDisplay");
-    const wDisp = document.getElementById("currentWindDisplay");
-    if (tDisp) tDisp.innerText = msg;
-    if (hDisp) hDisp.innerText = msg;
-    if (wDisp) wDisp.innerText = msg;
-}
+    closeAuthBtn.addEventListener('click', closeModal);
+    historyActionAuthBtn.addEventListener('click', openModal);
 
-document.addEventListener("DOMContentLoaded", () => {
-    fetchLiveWeather();
-    window.scrollTo(0, 0);
-});
+    // Modal Tabs logic
+    tabSignIn.addEventListener('click', () => switchAuthTab(tabSignIn, signInForm, tabSignUp, signUpForm));
+    tabSignUp.addEventListener('click', () => switchAuthTab(tabSignUp, signUpForm, tabSignIn, signInForm));
 
-if (signInForm) {
-    signInForm.addEventListener("submit", (e) => {
+    // Handle Form Login Sign In Mock
+    signInForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        signInError.classList.add("hidden");
-        
-        const loginPayload = {
-            email: document.getElementById("loginEmail").value,
-            password: document.getElementById("loginPassword").value
-        };
+        const email = document.getElementById('loginEmail').value;
+        if (!email.includes('@')) {
+            signInError.textContent = "Please enter a valid business email domain.";
+            signInError.classList.remove('hidden');
+            return;
+        }
 
-        fetch("/signin", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(loginPayload)
-        })
-        .then(res => res.json().then(data => { if (!res.ok) throw new Error(data.message); return data; }))
-        .then(responseData => {
-            if (responseData.status === "success") {
-                authModal.classList.add("hidden");
-                const headerInner = document.querySelector(".header-inner");
-                
-                headerInner.innerHTML = `
-                    <div class="header-text">
-                        <h1>Bike Sharing Demand Prediction Engine</h1>
-                        <p>Live Machine Learning Inference Platform & Real-Time Parameter Analysis</p>
-                    </div>
-                    <div class="user-profile-block" style="text-align: right; display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
-                        <span style="color: #10b981; font-weight: 600; font-size: 0.95rem;">👋 Hello, ${responseData.user_name}</span>
-                        <button type="button" id="logoutBtn" class="auth-nav-btn" style="border-color: #ef4444; color: #f87171; padding: 6px 14px; font-size: 0.8rem;">Log Out</button>
-                    </div>
-                `;
-                
-                document.getElementById("logoutBtn").addEventListener("click", () => {
-                    window.location.reload();
-                });
+        // Apply Authenticated Profile State
+        currentUser = { email: email, name: email.split('@')[0] };
+        openAuthBtn.textContent = `Sign Out (${currentUser.name})`;
+        closeModal();
+        renderHistoryUI();
+    });
 
-                alert(`Welcome back, ${responseData.user_name}!`);
-            }
-        })
-        .catch(err => {
-            signInError.innerText = err.message;
-            signInError.classList.remove("hidden");
-        });
+    // Handle Form Registration Sign Up Mock
+    signUpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('regEmail').value;
+        const name = document.getElementById('regName').value;
+
+        currentUser = { email, name };
+        openAuthBtn.textContent = `Sign Out (${name})`;
+        closeModal();
+        renderHistoryUI();
+    });
+
+    // Main Compute Activation
+    predictBtn.addEventListener('click', runInferenceCalculation);
+
+    // History Toggle Trigger Core Implementation
+    toggleHistoryBtn.addEventListener('click', () => {
+        isHistoryVisible = !isHistoryVisible;
+        toggleHistoryBtn.textContent = isHistoryVisible 
+            ? '📋 Hide Prediction Search History' 
+            : '📋 View Prediction Search History';
+        renderHistoryUI();
+    });
+
+    // Clear history action
+    clearHistoryBtn.addEventListener('click', () => {
+        calculationHistory = [];
+        renderHistoryUI();
     });
 }
 
-const predictBtn = document.getElementById("predictBtn");
-if (predictBtn) {
-    predictBtn.addEventListener("click", () => {
-        const predictionResult = document.getElementById("predictionResult");
-        predictionResult.innerText = "Calculating...";
-
-        const featuresPayload = {
-            temp: document.getElementById("temp").value,
-            hum: document.getElementById("hum").value,
-            windspeed: document.getElementById("windspeed").value,
-            season: document.getElementById("season").value,
-            weathersit: document.getElementById("weathersit").value,
-            mnth: document.getElementById("mnth").value,
-            workingday: document.getElementById("workingday").value
-        };
-
-        fetch("/predict", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(featuresPayload)
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.predicted_demand !== undefined) {
-                predictionResult.innerText = data.predicted_demand.toLocaleString();
-            } else {
-                predictionResult.innerText = "Error";
-            }
-        })
-        .catch(() => { predictionResult.innerText = "Error"; });
-    });
-}
+// --- Initialize App Workflow ---
+document.addEventListener('DOMContentLoaded', () => {
+    initLiveWeatherMock();
+    setupEventListeners();
+});

@@ -252,6 +252,130 @@ select:focus {
     color: var(--text-primary);
 }
 
+.history-section {
+    margin-bottom: 30px;
+}
+
+.history-toggle-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #334155;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.history-toggle-btn:hover {
+    background-color: #e2e8f0;
+}
+
+.history-fallback-box {
+    margin-top: 15px;
+    padding: 24px;
+    border: 1px dashed #ef4444;
+    border-radius: 10px;
+    background-color: #fef2f2;
+    text-align: center;
+}
+
+.history-fallback-box p {
+    color: #991b1b;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.history-fallback-box.hidden, .history-container.hidden {
+    display: none;
+}
+
+.history-container {
+    margin-top: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: #fafafa;
+    overflow: hidden;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #f8fafc;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-header h3 {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.clear-history-btn {
+    background: transparent;
+    border: none;
+    color: #ef4444;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.clear-history-btn:hover {
+    text-decoration: underline;
+}
+
+.history-list {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.history-item:last-child {
+    margin-bottom: 0;
+}
+
+.history-item-metrics {
+    display: flex;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.history-item-tags {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.history-item-result {
+    font-size: 0.85rem;
+    color: #15803d;
+}
+
+.empty-history-text {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
 .info-notice {
     background-color: #f0f9ff;
     border: 1px solid #bae6fd;

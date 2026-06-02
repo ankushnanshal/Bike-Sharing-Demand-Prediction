@@ -133,6 +133,25 @@
                 </div>
             </div>
 
+            <div class="history-section">
+                <button type="button" id="toggleHistoryBtn" class="history-toggle-btn">📋 View Prediction Search History</button>
+                
+                <div id="historyAuthFallback" class="history-fallback-box hidden">
+                    <p>⚠️ You need to first login or sign up before seeing your history details.</p>
+                    <button type="button" id="historyActionAuthBtn" class="submit-btn history-auth-action-btn">Sign In / Sign Up Now</button>
+                </div>
+
+                <div id="historyContainer" class="history-container hidden">
+                    <div class="history-header">
+                        <h3 id="historyTitleHeader">Your Recent Calculations</h3>
+                        <button type="button" id="clearHistoryBtn" class="clear-history-btn">Clear All</button>
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <p class="empty-history-text">No predictions run in this session yet.</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="info-notice">
                 <h3>💡 Comparative Analysis Mode</h3>
                 <p>Use the live metric values above as your baseline benchmark. You can duplicate these conditions on the left panel's sliders to see how closely current atmospheric real-world trends impact your custom ML demand model weights.</p>
