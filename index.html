@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Sharing Predictive Intelligence Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <h1>Bike Sharing Demand Prediction Engine</h1>
+            <p>Live Machine Learning Inference Platform & Real-Time Parameter Analysis</p>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        
+        <section class="control-panel">
+            <h2><span class="icon">🔮</span> Demand Predictor</h2>
+            <p class="panel-subtitle">Adjust environmental variables to run real-time Random Forest predictions.</p>
+            
+            <form id="predictionForm" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label for="temp">Temperature (°C)</label>
+                    <input type="range" id="temp" min="0" max="40" value="22" step="1" oninput="this.nextElementSibling.value = this.value + '°C'">
+                    <output>22°C</output>
+                </div>
+
+                <div class="form-group">
+                    <label for="hum">Humidity (%)</label>
+                    <input type="range" id="hum" min="0" max="100" value="55" step="1" oninput="this.nextElementSibling.value = this.value + '%'">
+                    <output>55%</output>
+                </div>
+
+                <div class="form-group">
+                    <label for="windspeed">Wind Speed (km/h)</label>
+                    <input type="range" id="windspeed" min="0" max="65" value="12" step="1" oninput="this.nextElementSibling.value = this.value + ' km/h'">
+                    <output>12 km/h</output>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="season">Season</label>
+                        <select id="season">
+                            <option value="1">Spring</option>
+                            <option value="2" selected>Summer</option>
+                            <option value="3">Fall (Autumn)</option>
+                            <option value="4">Winter</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="weathersit">Weather Status</label>
+                        <select id="weathersit">
+                            <option value="1">Clear / Part Cloud</option>
+                            <option value="2">Mist / Cloudy</option>
+                            <option value="3">Light Rain / Snow</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mnth">Month</label>
+                        <select id="mnth">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6" selected>June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="workingday">Day Type</label>
+                        <select id="workingday">
+                            <option value="1">Working Day</option>
+                            <option value="0">Weekend / Holiday</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" id="predictBtn" class="submit-btn">Calculate Target Demand</button>
+            </form>
+
+            <div class="prediction-display">
+                <h3>Predicted Rental Volume</h3>
+                <div id="predictionResult" class="result-number">--</div>
+                <p>Bikes required for selected parameters</p>
+            </div>
+        </section>
+
+        <section class="status-panel">
+            <div class="panel-header">
+                <h2>🌍 Current Live Weather Conditions</h2>
+                <p id="weatherLocation">Detecting your local station coordinates...</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card temp-card">
+                    <div class="card-icon">🌡️</div>
+                    <div class="card-body">
+                        <h4>Current Temperature</h4>
+                        <div id="currentTempDisplay" class="metric-value">Loading...</div>
+                    </div>
+                </div>
+
+                <div class="metric-card hum-card">
+                    <div class="card-icon">💧</div>
+                    <div class="card-body">
+                        <h4>Current Humidity</h4>
+                        <div id="currentHumDisplay" class="metric-value">Loading...</div>
+                    </div>
+                </div>
+
+                <div class="metric-card wind-card">
+                    <div class="card-icon">💨</div>
+                    <div class="card-body">
+                        <h4>Current Wind Speed</h4>
+                        <div id="currentWindDisplay" class="metric-value">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-notice">
+                <h3>💡 Comparative Analysis Mode</h3>
+                <p>Use the live metric values above as your baseline benchmark. You can duplicate these conditions on the left panel's sliders to see how closely current atmospheric real-world trends impact your custom ML demand model weights.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
