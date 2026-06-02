@@ -5,14 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bike Sharing Predictive Intelligence Studio</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
     <header class="app-header">
         <div class="header-inner">
-            <h1>Bike Sharing Demand Prediction Engine</h1>
-            <p>Live Machine Learning Inference Platform & Real-Time Parameter Analysis</p>
+            <div class="header-text">
+                <h1>Bike Sharing Demand Prediction Engine</h1>
+                <p>Live Machine Learning Inference Platform & Real-Time Parameter Analysis</p>
+            </div>
+            <button type="button" id="openAuthBtn" class="auth-nav-btn">Sign In / Sign Up</button>
         </div>
     </header>
 
@@ -106,7 +109,7 @@
 
             <div class="metrics-grid">
                 <div class="metric-card temp-card">
-                    <div class="card-icon">🌡️</div>
+                    <div class="card-icon">💡</div>
                     <div class="card-body">
                         <h4>Current Temperature</h4>
                         <div id="currentTempDisplay" class="metric-value">Loading...</div>
@@ -138,6 +141,47 @@
 
     </main>
 
-    <script src="script.js"></script>
+    <div id="authModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <button id="closeAuthBtn" class="close-modal-x">&times;</button>
+            
+            <div class="modal-toggle-tabs">
+                <button id="tabSignIn" class="tab-btn active">Sign In</button>
+                <button id="tabSignUp" class="tab-btn">Sign Up</button>
+            </div>
+
+            <form id="signInForm" class="auth-form">
+                <div id="signInError" class="auth-error-msg hidden"></div>
+
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="name@company.com" class="auth-input">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="auth-input">
+                </div>
+                <button type="submit" class="submit-btn">Access Workspace</button>
+            </form>
+
+            <form id="signUpForm" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" required placeholder="John Doe" class="auth-input">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="name@company.com" class="auth-input">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" required placeholder="Create strong password" class="auth-input">
+                </div>
+                <button type="submit" class="submit-btn" style="background-color: #10b981;">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
 </body>
 </html>
